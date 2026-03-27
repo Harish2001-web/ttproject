@@ -17,11 +17,17 @@ export default function Register() {
     }
     setLoading(true);
     try {
-      await register({ username, password });
-      alert("Registration successful! Please login.");
-      navigate("/login");
-    } catch {
-      alert("Registration failed");
+      const res = await register({ username, password });
+      if (res?.status >= 200 && res?.status < 300) {
+        alert("Registration successful! Please login.");
+        navigate("/login");
+      } else {
+        alert(`Registration failed: ${res?.data?.message || res.statusText || 'Unknown error'}`);
+      }
+    } catch (error) {
+      console.error("Register error:", error);
+      const serverMessage = error?.response?.data?.message || error?.message;
+      alert(`Registration failed: ${serverMessage || "Could not connect to server"}`);
     } finally {
       setLoading(false);
     }
